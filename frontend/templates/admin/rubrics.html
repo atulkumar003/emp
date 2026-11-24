@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Rubrics{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>Rubrics: {{ exam.name }}</h3>
+    <a href="{{ url_for('admin_exams') }}" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<p>Exam maximum marks: <strong>{{ exam.max_marks }}</strong> |
+   Used by rubrics: <strong>{{ total }}</strong> |
+   Remaining: <strong>{{ exam.max_marks - total }}</strong></p>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5>Add criterion</h5>
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Criterion name</label>
+                    <input type="text" name="criterion" class="form-control" required>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">Max marks</label>
+                    <input type="number" name="max_marks" min="1" class="form-control" required>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">Weightage</label>
+                    <input type="number" name="weightage" step="0.1" min="0" value="1" class="form-control">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Description</label>
+                    <input type="text" name="description" class="form-control">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+    </div>
+</div>
+
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>Criterion</th>
+            <th>Max Marks</th>
+            <th>Weightage</th>
+            <th>Description</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in exam.rubrics %}
+        <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.criterion }}</td>
+            <td>{{ r.max_marks }}</td>
+            <td>{{ r.weightage }}</td>
+            <td>{{ r.description or "" }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('admin_rubric_delete', rubric_id=r.id) }}" class="d-inline"
+                      onsubmit="return confirm('Delete this criterion?');">
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center">No criteria yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

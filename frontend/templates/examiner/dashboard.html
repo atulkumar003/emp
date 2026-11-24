@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Examiner Dashboard{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">Examiner Dashboard</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4">
+        <div class="card text-center shadow-sm"><div class="card-body">
+            <h2>{{ exams|length }}</h2><p class="text-muted mb-0">Assigned Exams</p>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="card text-center shadow-sm"><div class="card-body">
+            <h2>{{ slots_count }}</h2><p class="text-muted mb-0">Slots Created</p>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="card text-center shadow-sm"><div class="card-body">
+            <h2>{{ booked_count }}</h2><p class="text-muted mb-0">Students Booked</p>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="card text-center shadow-sm"><div class="card-body">
+            <h2>{{ pending }}</h2><p class="text-muted mb-0">Pending Evaluations</p>
+        </div></div>
+    </div>
+</div>
+
+<h5>My Assigned Examinations</h5>
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Name</th><th>Course</th><th>Type</th><th>Status</th><th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in exams %}
+        <tr>
+            <td>{{ e.name }}</td>
+            <td>{{ e.course.code }}</td>
+            <td>{{ e.exam_type }}</td>
+            <td>{{ e.status }}</td>
+            <td>
+                <a href="{{ url_for('examiner_slots', exam_id=e.id) }}" class="btn btn-sm btn-primary">Slots</a>
+                <a href="{{ url_for('examiner_students', exam_id=e.id) }}" class="btn btn-sm btn-success">Students</a>
+            </td>
+            </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center">No examinations assigned to you yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

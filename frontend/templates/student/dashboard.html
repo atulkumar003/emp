@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">Student Dashboard</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card text-center shadow-sm"><div class="card-body">
+            <h2>{{ open_exams|length }}</h2><p class="text-muted mb-0">Available Exams</p>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center shadow-sm"><div class="card-body">
+            <h2>{{ upcoming|length }}</h2><p class="text-muted mb-0">Upcoming</p>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center shadow-sm"><div class="card-body">
+            <h2>{{ my_bookings|length }}</h2><p class="text-muted mb-0">Booked Slots</p>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center shadow-sm"><div class="card-body">
+            <h2>{{ results|length }}</h2><p class="text-muted mb-0">Published Results</p>
+        </div></div>
+    </div>
+</div>
+
+<a href="{{ url_for('student_exams') }}" class="btn btn-primary">Browse Exams</a>
+<a href="{{ url_for('student_bookings') }}" class="btn btn-outline-primary">My Bookings</a>
+<a href="{{ url_for('student_profile') }}" class="btn btn-outline-primary">Edit Profile</a>
+
+<h5 class="mt-4">Upcoming Examinations</h5>
+<table class="table table-bordered">
+    <thead class="table-light">
+        <tr><th>Exam</th><th>Date</th><th>Time</th><th>Examiner</th></tr>
+    </thead>
+    <tbody>
+        {% for b in upcoming %}
+        <tr>
+            <td>{{ b.slot.exam.name }}</td>
+            <td>{{ b.slot.date }}</td>
+            <td>{{ b.slot.start_time.strftime("%H:%M") }} - {{ b.slot.end_time.strftime("%H:%M") }}</td>
+            <td>{{ b.slot.examiner.name }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center">No upcoming examinations.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h5 class="mt-4">Published Results</h5>
+<table class="table table-bordered">
+    <thead class="table-light">
+        <tr><th>Exam</th><th>Marks</th><th>Remarks</th></tr>
+    </thead>
+    <tbody>
+        {% for b in results %}
+        <tr>
+            <td>{{ b.slot.exam.name }}</td>
+            <td>{{ b.evaluation.total_marks }} / {{ b.slot.exam.max_marks }}</td>
+            <td>{{ b.evaluation.remarks or "" }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="text-center">No results published yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

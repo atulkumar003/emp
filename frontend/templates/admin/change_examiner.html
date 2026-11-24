@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Change Examiner{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="mb-3">Change Examiner</h3>
+                <p>Exam: <strong>{{ exam.name }}</strong><br>
+                   Current examiner: <strong>{{ exam.examiner.name if exam.examiner else "Not assigned" }}</strong></p>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">New examiner</label>
+                        <select name="examiner_id" class="form-select" required>
+                            {% for u in examiners %}
+                            <option value="{{ u.id }}" {% if exam.examiner_id == u.id %}selected{% endif %}>{{ u.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <p class="text-muted">All slots of this exam will move to the new examiner.</p>
+                    <button type="submit" class="btn btn-primary">Change</button>
+                    <a href="{{ url_for('admin_exams') }}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

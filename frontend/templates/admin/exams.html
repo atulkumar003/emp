@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Examinations{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>Examinations</h3>
+    <div>
+        <a href="{{ url_for('admin_exam_add') }}" class="btn btn-primary">Add Examination</a>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="text" name="q" class="form-control" placeholder="Search by exam name, course or ID" value="{{ q }}">
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary">Search</button>
+        <a href="{{ url_for('admin_exams') }}" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Course</th>
+            <th>Type</th>
+            <th>Examiner</th>
+            <th>Max Marks</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in exams %}
+        <tr>
+            <td>{{ e.id }}</td>
+            <td>{{ e.name }}</td>
+            <td>{{ e.course.code }}</td>
+            <td>{{ e.exam_type }}</td>
+            <td>{{ e.examiner.name if e.examiner else "Not assigned" }}</td>
+            <td>{{ e.max_marks }}</td>
+            <td>{{ e.status }}</td>
+            <td>
+                <a href="{{ url_for('admin_exam_edit', exam_id=e.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{{ url_for('admin_rubrics', exam_id=e.id) }}" class="btn btn-sm btn-info">Rubrics</a>
+                <a href="{{ url_for('admin_change_examiner', exam_id=e.id) }}" class="btn btn-sm btn-secondary">Change Examiner</a>
+                <form method="POST" action="{{ url_for('admin_exam_delete', exam_id=e.id) }}" class="d-inline"
+                      onsubmit="return confirm('Delete this examination?');">
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                </form>
+
+                <div class="mt-1">
+                    {% if e.status in ["Draft", "Closed"] %}
+                    <form method="POST" action="{{ url_for('admin_exam_phase', exam_id=e.id, phase='open_slots') }}" class="d-inline">
+                        <button class="btn btn-sm btn-outline-success">Open Slot Creation</button>
+                    </form>
+                    {% endif %}
+
+                    {% if e.status == "Slot Creation" %}
+                    <form method="POST" action="{{ url_for('admin_exam_phase', exam_id=e.id, phase='close_slots') }}" class="d-inline">
+                        <button class="btn btn-sm btn-outline-secondary">Close Slot Creation</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin_exam_phase', exam_id=e.id, phase='open_booking') }}" class="d-inline">
+                        <button class="btn btn-sm btn-outline-success">Open Booking</button>
+                    </form>
+                    {% endif %}
+
+                    {% if e.status == "Booking Open" %}
+                    <form method="POST" action="{{ url_for('admin_exam_phase', exam_id=e.id, phase='close_booking') }}" class="d-inline">
+                        <button class="btn btn-sm btn-outline-secondary">Close Booking</button>
+                    </form>
+                    {% endif %}
+
+                    {% if e.status == "Closed" %}
+                    <form method="POST" action="{{ url_for('admin_exam_phase', exam_id=e.id, phase='complete') }}" class="d-inline">
+                        <button class="btn btn-sm btn-outline-primary">Mark Completed</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center">No examinations yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

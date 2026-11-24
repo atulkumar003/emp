@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Booked Students{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>Booked Students: {{ exam.name }}</h3>
+    <a href="{{ url_for('examiner_dashboard') }}" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Student</th><th>Email</th><th>Slot Date</th><th>Time</th>
+            <th>Booking</th><th>Marks</th><th>Published</th><th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in bookings %}
+        <tr>
+            <td>{{ b.student.name }}</td>
+            <td>{{ b.student.email }}</td>
+            <td>{{ b.slot.date }}</td>
+            <td>{{ b.slot.start_time.strftime("%H:%M") }} - {{ b.slot.end_time.strftime("%H:%M") }}</td>
+            <td>{{ b.status }}</td>
+            <td>{% if b.evaluation %}{{ b.evaluation.total_marks }} / {{ exam.max_marks }}{% else %}Pending{% endif %}</td>
+            <td>{% if b.evaluation and b.evaluation.published %}Yes{% else %}No{% endif %}</td>
+            <td>
+                <a href="{{ url_for('examiner_evaluate', booking_id=b.id) }}" class="btn btn-sm btn-primary">
+                    {% if b.evaluation %}Edit Evaluation{% else %}Evaluate{% endif %}
+                </a>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center">No students have booked your slots yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

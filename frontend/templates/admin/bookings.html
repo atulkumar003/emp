@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}All Bookings{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>All Bookings</h3>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="text" name="q" class="form-control" placeholder="Search by student name, exam name or booking ID" value="{{ q }}">
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary">Search</button>
+        <a href="{{ url_for('admin_bookings') }}" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>ID</th><th>Student</th><th>Exam</th><th>Examiner</th><th>Slot</th>
+            <th>Booked On</th><th>Status</th><th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in bookings %}
+        <tr>
+            <td>{{ b.id }}</td>
+            <td>{{ b.student.name }} (ID {{ b.student.id }})</td>
+            <td>{{ b.slot.exam.name }}</td>
+            <td>{{ b.slot.examiner.name }}</td>
+            <td>{{ b.slot.date }} {{ b.slot.start_time.strftime("%H:%M") }}</td>
+            <td>{{ b.booking_date.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td>{{ b.status }}</td>
+            <td>
+                {% if b.status == "Booked" %}
+                <a href="{{ url_for('admin_booking_reschedule', booking_id=b.id) }}" class="btn btn-sm btn-warning">Reschedule</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center">No bookings found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

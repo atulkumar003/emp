@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluate{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="mb-1">Evaluate: {{ booking.student.name }}</h3>
+                <p class="text-muted">{{ exam.name }} | Slot {{ booking.slot.date }}
+                   {{ booking.slot.start_time.strftime("%H:%M") }} | Max marks {{ exam.max_marks }}</p>
+
+                <form method="POST">
+                    {% for r in exam.rubrics %}
+                    <div class="mb-3">
+                        <label class="form-label">
+                            {{ r.criterion }} (max {{ r.max_marks }})
+                            {% if r.description %}<small class="text-muted"> - {{ r.description }}</small>{% endif %}
+                        </label>
+                        <input type="number" name="rubric_{{ r.id }}" min="0" max="{{ r.max_marks }}" step="0.5"
+                               class="form-control" value="{{ scores.get(r.id, '') }}" required>
+                    </div>
+                    {% endfor %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Remarks</label>
+                        <textarea name="remarks" class="form-control" rows="3">{{ booking.evaluation.remarks if booking.evaluation and booking.evaluation.remarks else '' }}</textarea>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input type="checkbox" name="published" id="published" class="form-check-input"
+                               {% if booking.evaluation and booking.evaluation.published %}checked{% endif %}>
+                        <label for="published" class="form-check-label">Publish result to the student</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Save Evaluation</button>
+                    <a href="{{ url_for('examiner_students', exam_id=exam.id) }}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

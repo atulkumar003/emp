@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">Admin Dashboard</h3>
+
+{% if pending > 0 %}
+<div class="alert alert-warning">
+    {{ pending }} examiner(s) waiting for approval.
+    <a href="{{ url_for('admin_examiners') }}">Review now</a>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    {% for label, value in counts.items() %}
+    <div class="col-6 col-md-4">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h2>{{ value }}</h2>
+                <p class="text-muted mb-0 text-capitalize">{{ label }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<a href="{{ url_for('admin_courses') }}" class="btn btn-outline-primary">Manage Courses</a>
+<a href="{{ url_for('admin_examiners') }}" class="btn btn-outline-primary">Manage Examiners</a>
+<a href="{{ url_for('admin_exams') }}" class="btn btn-outline-primary">Manage Examinations</a>
+<a href="{{ url_for('admin_students') }}" class="btn btn-outline-primary">All Students</a>
+<a href="{{ url_for('admin_slots') }}" class="btn btn-outline-primary">All Slots</a>
+<a href="{{ url_for('admin_bookings') }}" class="btn btn-outline-primary">All Bookings</a>
+{% endblock %}

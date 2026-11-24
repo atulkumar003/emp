@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Courses{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>Courses</h3>
+    <div>
+        <a href="{{ url_for('admin_course_add') }}" class="btn btn-primary">Add Course</a>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Exams</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in courses %}
+        <tr>
+            <td>{{ c.id }}</td>
+            <td>{{ c.code }}</td>
+            <td>{{ c.name }}</td>
+            <td>{{ c.status }}</td>
+            <td>{{ c.examinations|length }}</td>
+            <td>
+                <a href="{{ url_for('admin_course_edit', course_id=c.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                <form method="POST" action="{{ url_for('admin_course_delete', course_id=c.id) }}" class="d-inline"
+                      onsubmit="return confirm('Delete this course?');">
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center">No courses yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

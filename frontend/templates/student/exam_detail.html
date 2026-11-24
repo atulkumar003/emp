@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Exam Slots{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>{{ exam.name }}</h3>
+    <a href="{{ url_for('student_exams') }}" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<p>Course: <strong>{{ exam.course.code }} - {{ exam.course.name }}</strong> |
+   Type: {{ exam.exam_type }} | Duration: {{ exam.duration }} min | Max marks: {{ exam.max_marks }}<br>
+   Booking: {{ exam.booking_start or "-" }} to {{ exam.booking_end or "-" }}</p>
+
+{% if my_booking %}
+<div class="alert alert-success">
+    You have booked: {{ my_booking.slot.date }},
+    {{ my_booking.slot.start_time.strftime("%H:%M") }} - {{ my_booking.slot.end_time.strftime("%H:%M") }}.
+    You can cancel it from <a href="{{ url_for('student_bookings') }}">My Bookings</a>.
+</div>
+{% elif problem %}
+<div class="alert alert-secondary">{{ problem }}</div>
+{% endif %}
+
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr><th>Date</th><th>Start</th><th>End</th><th>Examiner</th><th>Seats Left</th><th>Status</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+        {% for s in slots %}
+        <tr>
+            <td>{{ s.date }}</td>
+            <td>{{ s.start_time.strftime("%H:%M") }}</td>
+            <td>{{ s.end_time.strftime("%H:%M") }}</td>
+            <td>{{ s.examiner.name }}</td>
+            <td>{{ s.available_seats }} / {{ s.capacity }}</td>
+            <td>{{ s.status }}</td>
+            <td>
+                {% if not my_booking and not problem and s.status == "Available" %}
+                <form method="POST" action="{{ url_for('student_book', slot_id=s.id) }}">
+                    <button class="btn btn-sm btn-success">Book</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center">No slots available.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

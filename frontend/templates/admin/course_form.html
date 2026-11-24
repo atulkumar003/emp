@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Course Form{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="mb-3">{% if course %}Edit Course{% else %}Add Course{% endif %}</h3>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Course Code</label>
+                        <input type="text" name="code" class="form-control" value="{{ course.code if course else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Course Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ course.name if course else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3">{{ course.description if course and course.description else '' }}</textarea>
+                    </div>
+                    {% if course %}
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="active" {% if course.status == 'active' %}selected{% endif %}>Active</option>
+                            <option value="inactive" {% if course.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                        </select>
+                    </div>
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a href="{{ url_for('admin_courses') }}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

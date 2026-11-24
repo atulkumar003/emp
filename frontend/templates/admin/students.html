@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Students{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>Students</h3>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="text" name="q" class="form-control" placeholder="Search by name, email or ID" value="{{ q }}">
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary">Search</button>
+        <a href="{{ url_for('admin_students') }}" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Department</th><th>Bookings</th></tr>
+    </thead>
+    <tbody>
+        {% for s in students %}
+        <tr>
+            <td>{{ s.id }}</td>
+            <td>{{ s.name }}</td>
+            <td>{{ s.email }}</td>
+            <td>{{ s.phone or "" }}</td>
+            <td>{{ s.department or "" }}</td>
+            <td>{{ s.bookings|length }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center">No students found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

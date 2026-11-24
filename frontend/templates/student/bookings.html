@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>My Bookings (History)</h3>
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr><th>Exam</th><th>Date</th><th>Time</th><th>Examiner</th><th>Booked On</th><th>Status</th><th>Result</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+        {% for b in bookings %}
+        <tr>
+            <td>{{ b.slot.exam.name }}</td>
+            <td>{{ b.slot.date }}</td>
+            <td>{{ b.slot.start_time.strftime("%H:%M") }} - {{ b.slot.end_time.strftime("%H:%M") }}</td>
+            <td>{{ b.slot.examiner.name }}</td>
+            <td>{{ b.booking_date.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td>{{ b.status }}</td>
+            <td>
+                {% if b.evaluation and b.evaluation.published %}
+                    {{ b.evaluation.total_marks }} / {{ b.slot.exam.max_marks }}
+                {% else %}-{% endif %}
+            </td>
+            <td>
+                {% if b.status == "Booked" %}
+                <form method="POST" action="{{ url_for('student_cancel', booking_id=b.id) }}"
+                      onsubmit="return confirm('Cancel this booking?');">
+                    <button class="btn btn-sm btn-danger">Cancel</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center">No bookings yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
